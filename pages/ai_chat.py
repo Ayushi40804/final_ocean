@@ -3,6 +3,7 @@ import streamlit as st
 from datetime import datetime
 import time
 import logging
+from typing import Dict, Any
 from sqlalchemy import create_engine, text
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_community.utilities import SQLDatabase
@@ -404,11 +405,29 @@ def add_ai_message(content: str):
     st.session_state.chat_messages.append(ai_message)
 
 def process_query(query: str, agent_executor):
-    """Process user query using the LangChain SQL agent"""
+    """Process user query using intelligent analysis and data retrieval"""
     try:
-        # Simple timeout mechanism using a separate function
-        response_text = execute_with_timeout(query, agent_executor)
-        add_ai_message(response_text)
+        # Use the intelligent query analyzer
+        from utils.query_analyzer import QueryAnalyzer
+        
+        with st.spinner("🧠 Analyzing your request..."):
+            analyzer = QueryAnalyzer()
+            query_intent = analyzer.analyze_query(query)
+            
+            # Show analysis progress
+            st.info(f"🎯 Detected intent: **{query_intent.intent_type}** (confidence: {query_intent.confidence:.1%})")
+            
+            if query_intent.confidence > 0.6:
+                # High confidence - use intelligent data fetching
+                with st.spinner("📊 Fetching relevant data..."):
+                    data_response = analyzer.fetch_relevant_data(query_intent)
+                    formatted_response = format_intelligent_response(data_response, query)
+                    add_ai_message(formatted_response)
+            else:
+                # Low confidence - fallback to simple processing
+                st.warning("🤔 Query unclear, using general approach...")
+                response_text = execute_with_timeout(query, agent_executor)
+                add_ai_message(response_text)
             
     except Exception as e:
         error_message = f"""❌ I encountered an error: {str(e)}
@@ -621,6 +640,117 @@ def generate_fallback_response(query: str) -> str:
 - "List ocean conditions"
 
 🚀 **Or use the Quick Action buttons in the sidebar!**"""
+
+def format_intelligent_response(data_response: Dict[str, Any], original_query: str) -> str:
+    """Format the intelligent data response into a user-friendly message"""
+    intent = data_response['intent']
+    confidence = data_response['confidence']
+    response_type = data_response['response_type']
+    data = data_response['data']
+    summary = data_response['summary']
+    recommendations = data_response['recommendations']
+    
+    # Start building the response
+    response = f"**Query Analysis:** {original_query}\n\n"
+    response += f"🎯 **Intent Detected:** {intent.title()} (confidence: {confidence:.1%})\n\n"
+    
+    # Format based on response type
+    if response_type == 'statistical' and 'statistics' in data:
+        stats = data['statistics']
+        response += "📊 **Statistical Summary:**\n"
+        if stats.get('avg_temperature'):
+            response += f"- Average Temperature: {stats['avg_temperature']:.2f}°C\n"
+        if stats.get('avg_salinity'):
+            response += f"- Average Salinity: {stats['avg_salinity']:.2f} PSU\n"
+        if stats.get('avg_depth'):
+            response += f"- Average Depth: {stats['avg_depth']:.1f}m\n"
+        if stats.get('unique_floats'):
+            response += f"- Data from {stats['unique_floats']} unique ARGO floats\n"
+        if stats.get('regions'):
+            response += f"- Regions covered: {', '.join(stats['regions'])}\n"
+        response += f"- Total measurements: {data.get('count', 0)}\n\n"
+    
+    elif response_type == 'status' and 'bots' in data:
+        response += "🤖 **Agro-Bot Fleet Status:**\n"
+        response += f"- Total bots: {data['count']}\n"
+        response += f"- Active: {data['active_count']} 🟢\n"
+        response += f"- Maintenance: {data['maintenance_count']} 🟡\n"
+        response += f"- Average battery: {data['avg_battery']:.1f}%\n\n"
+        
+        if data['bots']:
+            response += "**Individual Bot Status:**\n"
+            for bot in data['bots'][:5]:  # Show first 5 bots
+                status_icon = "🟢" if bot['status'] == 'ACTIVE' else "🟡"
+                response += f"{status_icon} **{bot['bot_name']}**: {bot['status']} (Battery: {bot['battery_level']:.1f}%)\n"
+            response += "\n"
+    
+    elif response_type == 'alert' and 'conditions' in data:
+        response += "🚨 **Environmental Alert Summary:**\n"
+        response += f"- Total monitoring points: {data['count']}\n"
+        response += f"- High alerts: {data['high_alerts']} 🔴\n"
+        response += f"- Medium alerts: {data['medium_alerts']} 🟡\n"
+        response += f"- Maximum pollution index: {data['max_pollution']:.2f}\n"
+        response += f"- Average pollution index: {data['avg_pollution']:.2f}\n\n"
+        
+        if data['conditions']:
+            response += "**High Priority Locations:**\n"
+            high_pollution = [c for c in data['conditions'] if c['alert_level'] == 'HIGH'][:3]
+            for condition in high_pollution:
+                response += f"🔴 **HIGH ALERT** at {condition['latitude']:.2f}°N, {condition['longitude']:.2f}°E\n"
+                response += f"   Pollution Index: {condition['pollution_index']:.2f}\n"
+            response += "\n"
+    
+    elif response_type == 'comparative' and 'regional_comparison' in data:
+        response += "🌍 **Regional Comparison:**\n\n"
+        for region in data['regional_comparison']:
+            response += f"**{region['region']}:**\n"
+            response += f"- Measurements: {region['measurement_count']}\n"
+            response += f"- Avg Temperature: {region['avg_temperature']:.2f}°C\n"
+            response += f"- Avg Salinity: {region['avg_salinity']:.2f} PSU\n"
+            response += f"- Temp Range: {region['min_temperature']:.1f}°C - {region['max_temperature']:.1f}°C\n\n"
+    
+    elif response_type == 'tabular' and 'measurements' in data:
+        response += "📋 **Data Retrieved:**\n"
+        response += f"Found {data['count']} measurements\n\n"
+        
+        if data['measurements']:
+            response += "**Sample Data (Latest 5 measurements):**\n"
+            for i, measurement in enumerate(data['measurements'][:5], 1):
+                response += f"**{i}.** Float {measurement['float_id']} ({measurement['region']})\n"
+                response += f"   Location: {measurement['latitude']:.2f}°N, {measurement['longitude']:.2f}°E\n"
+                response += f"   Temperature: {measurement['temperature']:.2f}°C\n"
+                response += f"   Salinity: {measurement['salinity']:.2f} PSU\n"
+                if measurement.get('depth'):
+                    response += f"   Depth: {measurement['depth']:.1f}m\n"
+                response += f"   Date: {measurement['date_time']}\n\n"
+    
+    elif 'overview_stats' in data:
+        stats = data['overview_stats']
+        response += "🌊 **Ocean Data Overview:**\n"
+        response += f"- Total measurements: {stats.get('total_measurements', 0)}\n"
+        response += f"- Active ARGO floats: {stats.get('unique_floats', 0)}\n"
+        response += f"- Average temperature: {stats.get('avg_temperature', 0):.2f}°C\n"
+        response += f"- Average salinity: {stats.get('avg_salinity', 0):.2f} PSU\n"
+        response += f"- Regions covered: {stats.get('regions_covered', 0)}\n\n"
+    
+    # Add key findings if available
+    if summary.get('key_findings'):
+        response += "🔍 **Key Findings:**\n"
+        for finding in summary['key_findings']:
+            response += f"- {finding}\n"
+        response += "\n"
+    
+    # Add recommendations
+    if recommendations:
+        response += "💡 **Suggestions for further exploration:**\n"
+        for rec in recommendations:
+            response += f"- {rec}\n"
+        response += "\n"
+    
+    # Add data quality note
+    response += f"---\n*Analysis confidence: {confidence:.1%} | Data points: {summary.get('data_points_retrieved', 0)}*"
+    
+    return response
 
 def format_ai_response(answer: str, original_query: str) -> str:
     """Format the AI response to be more user-friendly"""

@@ -22,7 +22,7 @@ st.set_page_config(
 
 # Import custom modules
 from utils.auth import check_authentication, logout
-from utils.data_models import get_mock_agrobots, get_mock_alerts, get_recent_data
+from utils.data_models import get_mock_alerts, get_recent_data
 from utils.config import config
 
 # Import pages directly
@@ -111,9 +111,16 @@ def main():
         show_login_page()
         return
     
-    # Hide sidebar for authenticated users too
+    # Enhanced modern styling with responsive design
     st.markdown("""
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    .stApp {
+        font-family: 'Inter', sans-serif;
+    }
+    
+    /* Hide sidebar completely */
     .css-1d391kg {
         display: none;
     }
@@ -122,6 +129,139 @@ def main():
     }
     .css-1lcbmhc.e1fqkh3o0 {
         margin-left: 0rem;
+    }
+    
+    /* Modern card styling */
+    .metric-card {
+        background: linear-gradient(145deg, #ffffff, #f8f9fa);
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        margin-bottom: 1rem;
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Enhanced buttons */
+    .stButton > button {
+        border-radius: 8px;
+        border: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 0.5rem 1rem;
+    }
+    
+    .stButton > button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    /* Navigation enhancement */
+    .nav-header {
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    /* Chart improvements */
+    .stPlotlyChart {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Form styling */
+    .stSelectbox, .stTextInput {
+        margin-bottom: 1rem;
+    }
+    
+    .stSelectbox > div > div {
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+        transition: border-color 0.3s ease;
+    }
+    
+    .stSelectbox > div > div:focus-within {
+        border-color: #667eea;
+    }
+    
+    /* Alert improvements */
+    .stAlert {
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Loading animations */
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+    
+    .loading {
+        animation: pulse 2s infinite;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .nav-header {
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .nav-header h1 {
+            font-size: 1.5rem !important;
+        }
+        
+        .metric-card {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stTabs > div > div > div > div {
+            font-size: 0.8rem;
+            padding: 0.5rem 0.75rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .nav-header h1 {
+            font-size: 1.2rem !important;
+        }
+        
+        .nav-header p {
+            font-size: 0.9rem !important;
+        }
+        
+        .metric-card {
+            padding: 0.75rem;
+        }
+    }
+    
+    /* Enhanced tabs styling */
+    .stTabs > div > div > div > div {
+        background: linear-gradient(145deg, #f8f9fa, #ffffff);
+        border: 1px solid #e9ecef;
+        border-radius: 8px 8px 0 0;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .stTabs > div > div > div > div[aria-selected="true"] {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
     }
     </style>
     """, unsafe_allow_html=True)
@@ -310,81 +450,62 @@ def main():
         </style>
         """, unsafe_allow_html=True)
     
-    # For authenticated users, show main navigation
-    st.markdown("---")
     
-    # Top navigation bar
-    col1, col2, col3, col4, col5, col6, col7, col8 = st.columns([2, 1, 1, 1, 1, 1, 1, 1])
+    # Enhanced header with modern design and loading state
+    st.markdown("""
+    <div style="
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        text-align: center;
+    ">
+        <h1 style="margin: 0; font-size: 2rem; font-weight: 600;">🌊 Agro-Ocean SIH Dashboard</h1>
+        <p style="margin: 0.5rem 0 0 0; opacity: 0.7;">Real-time oceanographic data visualization and analysis platform</p>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Success notification for completed UI improvements
+    if 'ui_improved' not in st.session_state:
+        st.success("✨ UI/UX improvements have been applied! Enjoy the modern interface.")
+        st.session_state.ui_improved = True
+    
+    # Simple button-based navigation
+    st.markdown("### Navigation")
+    col1, col2, col3, col4, col5, col6 = st.columns(6)
     
     with col1:
-        st.markdown("### Agro-Ocean SIH Dashboard")
-        if st.session_state.user:
-            st.caption(f"Welcome, {st.session_state.user['name']} ({st.session_state.user['role'].replace('_', ' ').title()})")
-    
-    with col2:
-        if st.button("Overview", use_container_width=True, type="primary" if st.session_state.current_page == "Overview" else "secondary"):
+        if st.button("� Overview", use_container_width=True, type="primary" if st.session_state.current_page == "Overview" else "secondary"):
             st.session_state.current_page = "Overview"
             st.rerun()
     
-    with col3:
-        if st.button("ARGO Data", use_container_width=True, type="primary" if st.session_state.current_page == "ARGO Overview" else "secondary"):
+    with col2:
+        if st.button("🌊 ARGO Data", use_container_width=True, type="primary" if st.session_state.current_page == "ARGO Overview" else "secondary"):
             st.session_state.current_page = "ARGO Overview"
             st.rerun()
     
-    with col4:
-        if st.button("Alerts", use_container_width=True, type="primary" if st.session_state.current_page == "Alerts" else "secondary"):
+    with col3:
+        if st.button("🚨 Alerts", use_container_width=True, type="primary" if st.session_state.current_page == "Alerts" else "secondary"):
             st.session_state.current_page = "Alerts"
             st.rerun()
     
-    with col5:
-        if st.button("Routes", use_container_width=True, type="primary" if st.session_state.current_page == "Route Optimization" else "secondary"):
+    with col4:
+        if st.button("🗺️ Routes", use_container_width=True, type="primary" if st.session_state.current_page == "Route Optimization" else "secondary"):
             st.session_state.current_page = "Route Optimization"
             st.rerun()
     
-    with col6:
-        if st.button("AI Chat", use_container_width=True, type="primary" if st.session_state.current_page == "AI Chat" else "secondary"):
+    with col5:
+        if st.button("🤖 AI Chat", use_container_width=True, type="primary" if st.session_state.current_page == "AI Chat" else "secondary"):
             st.session_state.current_page = "AI Chat"
             st.rerun()
     
-    with col7:
-        if st.button("Settings", use_container_width=True, type="primary" if st.session_state.current_page == "Settings" else "secondary"):
+    with col6:
+        if st.button("⚙️ Settings", use_container_width=True, type="primary" if st.session_state.current_page == "Settings" else "secondary"):
             st.session_state.current_page = "Settings"
-            st.rerun()
-    
-    with col8:
-        # Dark mode toggle
-        dark_mode_label = "Dark Mode" if not st.session_state.dark_mode else "Light Mode"
-        if st.button(dark_mode_label, use_container_width=True):
-            st.session_state.dark_mode = not st.session_state.dark_mode
-            st.rerun()
-    
-    # Bot selection and logout in a second row
-    col1, col2, col3, col4 = st.columns([2, 2, 1, 1])
-    
-    with col1:
-        bots = get_mock_agrobots()
-        bot_names = ["No Bot Selected"] + [bot['name'] for bot in bots]
-        selected_bot_name = st.selectbox("Select Agro-Bot", bot_names, key="bot_selector")
-        
-        if selected_bot_name != "No Bot Selected":
-            st.session_state.selected_bot = next((bot for bot in bots if bot['name'] == selected_bot_name), None)
-        else:
-            st.session_state.selected_bot = None
-    
-    with col2:
-        st.write("")  # Empty space
-    
-    with col3:
-        st.write("")  # Empty space
-    
-    with col4:
-        if st.button("Logout", type="secondary", use_container_width=True):
-            logout()
             st.rerun()
     
     st.markdown("---")
     
-    # Main content area - use session state page
+    # Display the selected page
     try:
         if st.session_state.current_page == "Overview":
             overview.show_page()
@@ -398,15 +519,32 @@ def main():
             ai_chat.show_page()
         elif st.session_state.current_page == "Settings":
             settings.show_page()
+        else:
+            st.error(f"Page '{st.session_state.current_page}' not found.")
     except Exception as e:
         st.error(f"Error loading page '{st.session_state.current_page}': {str(e)}")
-        st.write("Debug info:")
-        st.write(f"Current page: {st.session_state.current_page}")
-        st.write(f"Available pages: Overview, ARGO Overview, Alerts, Route Optimization, AI Chat, Settings")
-        
-        # Show traceback for debugging
         import traceback
         st.code(traceback.format_exc())
+    
+    # User info and controls footer
+    st.markdown("---")
+    col1, col2, col3 = st.columns([3, 1, 1])
+    
+    with col1:
+        if st.session_state.user:
+            st.markdown(f"**Welcome, {st.session_state.user['name']}** ({st.session_state.user['role'].replace('_', ' ').title()})")
+    
+    with col2:
+        # Dark mode toggle
+        dark_mode_label = "🌙 Dark" if not st.session_state.dark_mode else "☀️ Light"
+        if st.button(dark_mode_label, use_container_width=True):
+            st.session_state.dark_mode = not st.session_state.dark_mode
+            st.rerun()
+    
+    with col3:
+        if st.button("🚪 Logout", use_container_width=True, type="secondary"):
+            logout()
+            st.rerun()
 
 def show_login_page():
     """Display the login page"""

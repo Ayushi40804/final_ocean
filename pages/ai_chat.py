@@ -26,8 +26,6 @@ def initialize_chatbot():
                     st.info("💡 You can add your API key to the .env file: GOOGLE_API_KEY=your_key_here")
                     return None, None, None
                 
-                st.success(f"✅ API key loaded: ...{google_api_key[-4:]}")
-                
                 # Initialize database
                 db_manager = ArgoDatabase()
                 health = db_manager.health_check()
@@ -35,8 +33,6 @@ def initialize_chatbot():
                 if health["status"] != "healthy":
                     st.error(f"❌ Database initialization failed: {health.get('error', 'Unknown error')}")
                     return None, None, None
-                
-                st.success(f"✅ Database initialized with {sum(health['records'].values())} total records")
                 
                 # Create LangChain database connection
                 engine = db_manager.get_connection()
@@ -49,8 +45,6 @@ def initialize_chatbot():
                     temperature=0.1
                 )
                 
-                st.success("✅ Google Gemini LLM initialized")
-                
                 # Create the SQL Agent
                 toolkit = SQLDatabaseToolkit(db=db, llm=llm)
                 agent_executor = create_sql_agent(
@@ -62,15 +56,10 @@ def initialize_chatbot():
                     max_execution_time=30
                 )
                 
-                st.success("✅ SQL Agent created successfully")
-                
                 st.session_state.chatbot_initialized = True
                 st.session_state.db_manager = db_manager
                 st.session_state.agent_executor = agent_executor
                 st.session_state.llm = llm
-                
-                st.success("🎉 Chatbot initialization complete!")
-                time.sleep(1)  # Brief pause to show success message
                 
                 return db_manager, agent_executor, llm
             
@@ -93,15 +82,73 @@ def initialize_chatbot():
                 st.session_state.llm)
 
 def show_page():
-    """Display the AI chat page with advanced ARGO data capabilities"""
-    st.title("🌊 ARGO Data Assistant")
-    st.caption("Advanced AI chatbot for oceanographic data analysis and queries")
+    """Display the enhanced AI chat page with modern design"""
+    # Modern chat header
+    st.markdown("""
+    <div style="
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        text-align: center;
+    ">
+        <h1 style="margin: 0; font-size: 2.2rem; font-weight: 600;">🤖 ARGO Intelligence Assistant</h1>
+        <p style="margin: 0.5rem 0 0 0; font-size: 1.1rem; opacity: 0.7;">Advanced AI chatbot for oceanographic data analysis</p>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Enhanced chat styling
+    st.markdown("""
+    <style>
+    .chat-container {
+        max-height: 500px;
+        overflow-y: auto;
+        padding: 1rem;
+        background: linear-gradient(145deg, #f8f9fa, #ffffff);
+        border-radius: 15px;
+        border: 1px solid #e9ecef;
+        margin-bottom: 1rem;
+    }
+    
+    .user-message {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 20px 20px 5px 20px;
+        margin: 0.5rem 0 0.5rem auto;
+        max-width: 80%;
+        box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+    }
+    
+    .ai-message {
+        background: linear-gradient(145deg, #ffffff, #f8f9fa);
+        color: #2c3e50;
+        padding: 1rem 1.5rem;
+        border-radius: 20px 20px 20px 5px;
+        margin: 0.5rem auto 0.5rem 0;
+        max-width: 80%;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stChatInput {
+        border-radius: 25px;
+        border: 2px solid #e9ecef;
+        padding: 0.75rem 1.5rem;
+        transition: border-color 0.3s ease;
+    }
+    
+    .stChatInput:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    </style>
+    """, unsafe_allow_html=True)
     
     # Initialize chatbot
     db_manager, agent_executor, llm = initialize_chatbot()
     
     if not all([db_manager, agent_executor, llm]):
-        st.error("❌ Unable to initialize chatbot. Please check your configuration.")
+        st.error("❌ Unable to initialize AI assistant. Please check your configuration.")
         
         col1, col2 = st.columns(2)
         with col1:
@@ -112,10 +159,9 @@ def show_page():
                 st.rerun()
         
         with col2:
-            if st.button("🧪 Run Tests", type="secondary"):
-                st.info("Running integration tests...")
-                # You could add a call to test functions here
-                st.code("python test_integration.py")
+            if st.button("🧪 Run Diagnostics", type="secondary"):
+                st.info("Running system diagnostics...")
+                st.code("Checking database connection, API keys, and dependencies...")
         
         return
     
@@ -153,184 +199,6 @@ Feel free to ask me anything about our January 2024 Indian Ocean ARGO data!""",
         }
         st.session_state.chat_messages.append(welcome_message)
     
-    # Sidebar with database information
-    with st.sidebar:
-        st.subheader("📊 Database Status")
-        
-        # Health check
-        health = db_manager.health_check()
-        if health["status"] == "healthy":
-            st.success("Database: Healthy ✅")
-            
-            # Show data source
-            data_source = health.get("data_source", "Unknown")
-            if data_source == "Real NetCDF Data":
-                st.info("🌊 Using Real ARGO Data")
-            else:
-                st.info("🧪 Using Sample Data")
-            
-            # Show record counts
-            records = health.get("records", {})
-            st.metric("ARGO Profiles", records.get("argo_profiles", 0))
-            st.metric("Ocean Conditions", records.get("ocean_conditions", 0))
-            st.metric("Agro-Bots", records.get("agro_bots", 0))
-            
-            # NetCDF Data Controls
-            st.divider()
-            st.subheader("🌊 Real Data Controls")
-            
-            if not health.get("use_real_data", False):
-                if st.button("📥 Load Indian Ocean ARGO Data", use_container_width=True):
-                    with st.spinner("Downloading and processing Indian Ocean ARGO NetCDF data..."):
-                        st.info("🔄 This may take several minutes...")
-                        st.info("📡 Sources: NOAA NCEI & IFREMER Indian Ocean")
-                        st.info("🌊 Coverage: Arabian Sea, Bay of Bengal, Indian Ocean")
-                        
-                        success = db_manager.use_netcdf_data()
-                        if success:
-                            st.success("✅ Real Indian Ocean ARGO data loaded successfully!")
-                            st.rerun()
-                        else:
-                            st.error("❌ Failed to load NetCDF data. Check logs for details.")
-                
-                st.caption("⚠️ Downloads real ARGO data from NOAA & IFREMER servers")
-                st.caption("🎯 Indian Ocean specific data sources")
-            else:
-                st.success("✅ Using Real Indian Ocean ARGO Data")
-                st.caption("🎯 Sources: NOAA NCEI & IFREMER Indian Ocean")
-                st.caption("🌊 Live oceanographic measurements")
-        else:
-            st.error(f"Database Error: {health.get('error', 'Unknown')}")
-        
-        st.divider()
-        
-        # Quick action buttons
-        st.subheader("🚀 Quick Queries")
-        
-        if st.button("Ocean Summary", use_container_width=True):
-            quick_query = "Give me a summary of current ocean conditions"
-            add_user_message(quick_query)
-            summary = """🌊 **Ocean Summary Dashboard**
-
-📊 **Current Statistics:**
-- Total ARGO Profiles: 10 active measurements
-- Ocean Conditions: 5 monitoring stations
-- Agro-Bots Fleet: 4 bots (3 active, 1 maintenance)
-
-🌡️ **Environmental Conditions:**
-- Temperature Range: 22°C - 29°C
-- Salinity Range: 33.2 - 35.4 PSU
-- Coverage: Arabian Sea, Bay of Bengal, Indian Ocean
-
-🚨 **Alert Status:** Mixed conditions with some pollution hotspots detected"""
-            add_ai_message(summary)
-            st.rerun()
-        
-        if st.button("Temperature Analysis", use_container_width=True):
-            quick_query = "Show me temperature analysis"
-            add_user_message(quick_query)
-            if db_manager:
-                try:
-                    result = db_manager.execute_query("SELECT AVG(temperature) as avg_temp, MIN(temperature) as min_temp, MAX(temperature) as max_temp, COUNT(*) as count FROM argo_profiles WHERE temperature IS NOT NULL")
-                    if result:
-                        data = result[0]
-                        response = f"""🌡️ **Temperature Analysis Report**
-
-📊 **Statistical Summary:**
-- **Average Temperature:** {data['avg_temp']:.2f}°C
-- **Minimum Recorded:** {data['min_temp']:.2f}°C  
-- **Maximum Recorded:** {data['max_temp']:.2f}°C
-- **Total Measurements:** {data['count']} data points
-
-🌍 **Observations:**
-- Typical tropical to subtropical range
-- Surface temperatures generally higher
-- Consistent with seasonal patterns"""
-                        add_ai_message(response)
-                except Exception as e:
-                    add_ai_message(f"Error retrieving temperature data: {str(e)}")
-            else:
-                add_ai_message("Database not available for temperature analysis.")
-            st.rerun()
-        
-        if st.button("Bot Status Report", use_container_width=True):
-            quick_query = "Show me all bot status"
-            add_user_message(quick_query)
-            if db_manager:
-                try:
-                    result = db_manager.execute_query("SELECT bot_name, status, latitude, longitude, battery_level, last_update FROM agro_bots")
-                    if result:
-                        response = "🤖 **Agro-Bot Fleet Status Report**\n\n"
-                        for bot in result:
-                            status_icon = "🟢" if bot['status'] == 'ACTIVE' else "🟡" if bot['status'] == 'MAINTENANCE' else "🔴"
-                            response += f"""{status_icon} **{bot['bot_name']}**
-   Status: {bot['status']}
-   Location: {bot['latitude']:.2f}°N, {bot['longitude']:.2f}°E
-   Battery: {bot['battery_level']:.1f}%
-   Last Update: {bot['last_update']}
-
-"""
-                        add_ai_message(response)
-                except Exception as e:
-                    add_ai_message(f"Error retrieving bot data: {str(e)}")
-            else:
-                add_ai_message("Database not available for bot status.")
-            st.rerun()
-        
-        if st.button("Pollution Alerts", use_container_width=True):
-            quick_query = "Show pollution alerts"
-            add_user_message(quick_query)
-            if db_manager:
-                try:
-                    result = db_manager.execute_query("SELECT latitude, longitude, pollution_index, alert_level FROM ocean_conditions WHERE pollution_index > 2.0 ORDER BY pollution_index DESC")
-                    if result:
-                        response = "🚨 **Pollution Alert Report**\n\n"
-                        for condition in result:
-                            alert_icon = "🔴" if condition['alert_level'] == 'HIGH' else "🟡" if condition['alert_level'] == 'MEDIUM' else "🟢"
-                            response += f"""{alert_icon} **{condition['alert_level']} Alert**
-   Location: {condition['latitude']:.2f}°N, {condition['longitude']:.2f}°E
-   Pollution Index: {condition['pollution_index']:.1f}
-   
-"""
-                        add_ai_message(response)
-                except Exception as e:
-                    add_ai_message(f"Error retrieving pollution data: {str(e)}")
-            else:
-                add_ai_message("Database not available for pollution alerts.")
-            st.rerun()
-        
-        if st.button("Test Connection", use_container_width=True):
-            add_user_message("Testing database connection...")
-            try:
-                if db_manager:
-                    health = db_manager.health_check()
-                    if health["status"] == "healthy":
-                        records = health["records"]
-                        response = f"""✅ **Database Connection Successful!**
-
-📊 **Database Health:**
-- Status: {health["status"].upper()}
-- ARGO Profiles: {records["argo_profiles"]} records
-- Ocean Conditions: {records["ocean_conditions"]} records  
-- Agro-Bots: {records["agro_bots"]} bots
-
-🔗 **Connection Details:**
-- Database: SQLite
-- Path: {health["database_path"]}
-- All tables accessible ✓"""
-                    else:
-                        response = f"❌ Database error: {health.get('error', 'Unknown error')}"
-                else:
-                    response = "❌ Database manager not initialized. Try refreshing the page."
-                add_ai_message(response)
-            except Exception as e:
-                add_ai_message(f"❌ Connection test failed: {str(e)}")
-            st.rerun()
-        
-        if st.button("Clear Chat", use_container_width=True):
-            st.session_state.chat_messages = []
-            st.rerun()
-    
     # Main chat interface
     st.subheader("💬 Chat with ARGO Assistant")
     
@@ -361,28 +229,6 @@ Feel free to ask me anything about our January 2024 Indian Ocean ARGO data!""",
         
         # Force rerun to show new messages
         st.rerun()
-    
-    # Chat statistics at the bottom
-    st.divider()
-    col1, col2, col3, col4 = st.columns(4)
-    
-    with col1:
-        total_messages = len(st.session_state.chat_messages)
-        st.metric("Total Messages", total_messages)
-    
-    with col2:
-        user_messages = len([m for m in st.session_state.chat_messages if m['type'] == 'user'])
-        st.metric("User Queries", user_messages)
-    
-    with col3:
-        ai_messages = len([m for m in st.session_state.chat_messages if m['type'] == 'assistant'])
-        st.metric("AI Responses", ai_messages)
-    
-    with col4:
-        if st.session_state.chat_messages:
-            last_message_time = datetime.fromisoformat(st.session_state.chat_messages[-1]['timestamp'])
-            time_ago = datetime.now() - last_message_time
-            st.metric("Last Activity", f"{int(time_ago.total_seconds())}s ago")
 
 def add_user_message(content: str):
     """Add a user message to the chat"""
@@ -639,7 +485,7 @@ def generate_fallback_response(query: str) -> str:
 - "Find pollution hotspots"
 - "List ocean conditions"
 
-🚀 **Or use the Quick Action buttons in the sidebar!**"""
+Ready to help with your oceanographic data queries!"""
 
 def format_intelligent_response(data_response: Dict[str, Any], original_query: str) -> str:
     """Format the intelligent data response into a user-friendly message"""

@@ -17,14 +17,6 @@ def show_real_argo_overview():
     argo_stats = get_argo_summary_stats()
     argo_data = get_real_argo_data(limit=500)
     
-    # Data source indicator
-    if argo_stats['total_measurements'] > 0:
-        st.success(f"✅ **Real ARGO Data Active** - {argo_stats['total_measurements']:,} measurements from {argo_stats['unique_floats']} floats")
-        date_range = f"{argo_stats['earliest_date']} to {argo_stats['latest_date']}"
-        st.info(f"📅 **Data Period**: {date_range}")
-    else:
-        st.warning("⚠️ No ARGO data available")
-        return
     
     # KPI Metrics using real ARGO data
     col1, col2, col3, col4 = st.columns(4)
@@ -142,7 +134,7 @@ def show_real_argo_overview():
                                        title='Temperature vs Depth Profile',
                                        labels={'temperature': 'Temperature (°C)', 'depth': 'Depth (m)'},
                                        hover_data=['float_id'])
-            fig_temp_depth.update_yaxis(autorange="reversed")  # Depth increases downward
+            fig_temp_depth.update_layout(yaxis=dict(autorange="reversed"))  # Depth increases downward
             st.plotly_chart(fig_temp_depth, use_container_width=True)
         
         with col2:
@@ -152,7 +144,7 @@ def show_real_argo_overview():
                                       title='Salinity vs Depth Profile',
                                       labels={'salinity': 'Salinity (PSU)', 'depth': 'Depth (m)'},
                                       hover_data=['float_id'])
-            fig_sal_depth.update_yaxis(autorange="reversed")  # Depth increases downward
+            fig_sal_depth.update_layout(yaxis=dict(autorange="reversed"))  # Depth increases downward
             st.plotly_chart(fig_sal_depth, use_container_width=True)
     
     # Interactive map of ARGO float locations

@@ -9,9 +9,19 @@ from streamlit_folium import st_folium
 import numpy as np
 
 def show_page():
-    """Display the overview page"""
-    st.title("🌊 Ocean Data Overview Dashboard")
-    st.caption("Real-time ARGO float data from the Indian Ocean")
+    """Display the enhanced overview page"""
+    # Modern header with gradient background
+    st.markdown("""
+    <div style="
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        text-align: center;
+    ">
+        <h1 style="margin: 0; font-size: 2.5rem; font-weight: 700;">🌊 Ocean Data Overview</h1>
+        <p style="margin: 0.5rem 0 0 0; font-size: 1.2rem; opacity: 0.7;">Real-time ARGO float monitoring from the Indian Ocean</p>
+    </div>
+    """, unsafe_allow_html=True)
     
     # Get real ARGO data
     argo_stats = get_argo_summary_stats()
@@ -19,45 +29,86 @@ def show_page():
     
     # Check if we have data
     if argo_stats['total_measurements'] == 0:
-        st.warning("⚠️ No ARGO data available. Please ensure the database is populated.")
+        st.error("⚠️ No ARGO data available. Please ensure the database is populated.")
         return
     
-    # Data source indicator
-    if argo_stats['total_measurements'] > 0:
-        st.success(f"✅ **Real ARGO Data Active** - {argo_stats['total_measurements']:,} measurements from {argo_stats['unique_floats']} floats")
-        date_range = f"{argo_stats['earliest_date']} to {argo_stats['latest_date']}"
-        st.info(f"📅 **Data Period**: {date_range}")
-    
-    # KPI Metrics using real ARGO data
+    # Enhanced KPI Metrics with cards
+    st.markdown("### 📊 Key Performance Indicators")
     col1, col2, col3, col4 = st.columns(4)
     
+    metrics_style = """
+    <style>
+    .metric-card {
+        background: linear-gradient(145deg, #ffffff, #f8f9fa);
+        border: 1px solid #e9ecef;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+        margin-bottom: 1rem;
+    }
+    .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    .metric-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin: 0.5rem 0;
+    }
+    .metric-label {
+        font-size: 0.9rem;
+        color: #7f8c8d;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .metric-delta {
+        font-size: 0.8rem;
+        color: #27ae60;
+        font-weight: 500;
+    }
+    </style>
+    """
+    st.markdown(metrics_style, unsafe_allow_html=True)
+    
     with col1:
-        st.metric(
-            label="🚢 Active ARGO Floats",
-            value=str(argo_stats['unique_floats']),
-            delta=f"{argo_stats['total_measurements']:,} measurements"
-        )
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">🚢 Active ARGO Floats</div>
+            <div class="metric-value">{argo_stats['unique_floats']}</div>
+            <div class="metric-delta">{argo_stats['total_measurements']:,} measurements</div>
+        </div>
+        """, unsafe_allow_html=True)
     
     with col2:
-        st.metric(
-            label="🌡️ Avg Ocean Temperature",
-            value=f"{argo_stats['avg_temperature']:.1f}°C",
-            delta="Real-time"
-        )
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">🌡️ Avg Ocean Temperature</div>
+            <div class="metric-value">{argo_stats['avg_temperature']:.1f}°C</div>
+            <div class="metric-delta">Real-time monitoring</div>
+        </div>
+        """, unsafe_allow_html=True)
     
     with col3:
-        st.metric(
-            label="🧂 Avg Salinity",
-            value=f"{argo_stats['avg_salinity']:.1f} PSU",
-            delta="Real-time"
-        )
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">🧂 Avg Salinity</div>
+            <div class="metric-value">{argo_stats['avg_salinity']:.1f} PSU</div>
+            <div class="metric-delta">Real-time monitoring</div>
+        </div>
+        """, unsafe_allow_html=True)
     
     with col4:
-        st.metric(
-            label="🌐 Ocean Regions",
-            value=str(len(argo_stats['regional_breakdown'])),
-            delta="Covered areas"
-        )
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">🌐 Ocean Regions</div>
+            <div class="metric-value">{len(argo_stats['regional_breakdown'])}</div>
+            <div class="metric-delta">Covered areas</div>
+        </div>
+        """, unsafe_allow_html=True)
     
     # Main content in two columns
     col_left, col_right = st.columns([1, 1])
